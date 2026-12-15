@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+# Set ZetrexOS identity and sensible desktop defaults.
+echo "ZetrexOS" > /etc/hostname
+if [ -f /etc/os-release ]; then
+  sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ZetrexOS (Debian 13)"/' /etc/os-release
+fi
+mkdir -p /etc/skel/.config
+cat > /etc/skel/.config/zetrex-release <<'EOF'
+ZetrexOS
+Based on Debian GNU/Linux 13 (Trixie)
+EOF
+# Ensure Arabic and English locales are generated.
+if [ -f /etc/locale.gen ]; then
+  sed -i 's/^# *ar_OM.UTF-8 UTF-8/ar_OM.UTF-8 UTF-8/' /etc/locale.gen
+  sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+  locale-gen || true
+fi
