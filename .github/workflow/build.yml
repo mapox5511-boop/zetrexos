@@ -1,0 +1,43 @@
+name: Build ZetrexOS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install live-build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso
+      - name: Configure and build Debian 13 ISO
+        run: |
+          sudo lb config \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --debian-installer live \
+            --bootappend-live "boot=live components username=zetrex hostname=zetrexos locales=ar_OM.UTF-8,en_US.UTF-8 keyboard-layouts=us,ara"
+          sudo lb build
+      - name: Rename ISO
+        run: |
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO"
+          mv "$ISO" ZetrexOS-amd64.iso
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZetrexOS-amd64-ISO
+          path: ZetrexOS-amd64.iso
+          if-no-files-found: error
+          retention-days: 7
